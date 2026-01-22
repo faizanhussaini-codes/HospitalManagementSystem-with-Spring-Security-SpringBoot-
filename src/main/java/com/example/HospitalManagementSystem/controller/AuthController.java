@@ -5,6 +5,7 @@ import com.example.HospitalManagementSystem.dto.LoginResponse;
 import com.example.HospitalManagementSystem.dto.RegisterRequest;
 import com.example.HospitalManagementSystem.dto.UserDto;
 import com.example.HospitalManagementSystem.entity.User;
+import com.example.HospitalManagementSystem.security.HospitalUserDetails;
 import com.example.HospitalManagementSystem.security.jwt.JwtUtil;
 import com.example.HospitalManagementSystem.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +14,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -27,7 +31,7 @@ public class AuthController {
     @Autowired
     private UserService userService;
 
-    @PreAuthorize("hasRole('ADMIN')")
+
     @PostMapping("/register")
     public ResponseEntity<UserDto> registerUser(@RequestBody RegisterRequest request){
         User user = userService.registerUser(request);
@@ -42,80 +46,42 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CREATED).body(userDto);
     }
 
-//    @PostMapping("/login")
-//    public ResponseEntity<LoginResponse> loginUser(@RequestBody LoginRequest loginRequest){
-//        authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword()));
-//        String token = jwtUtil.generateToken(loginRequest.getUsername());
-//        User user = userService.getUserByUsername(loginRequest.getUsername());
-//        String role = user.getRole().getRoleName();
-//        LoginResponse response = new LoginResponse(token ,user.getUsername(), role);
-//        return ResponseEntity.ok(response);
-//    }
-
 
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> loginUser(@RequestBody LoginRequest loginRequest) {
+    public ResponseEntity<LoginResponse> loginUser(
+            @RequestBody LoginRequest loginRequest) {
 
-        // 1️⃣ Authenticate username & password
-        authenticationManager.authenticate(
+        Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         loginRequest.getUsername(),
                         loginRequest.getPassword()
                 )
         );
 
-        // 2️⃣ Load user from DB
-        User user = userService.getUserByUsername(loginRequest.getUsername());
+        SecurityContextHolder.getContext().setAuthentication(authentication);
 
-        // 3️⃣ Generate JWT with ROLE included 🔥
-        String token = jwtUtil.generateToken(
-                user.getUsername(),
-                user.getRole().getRoleName()
-        );
+        // Generate JWT
+        String token = jwtUtil.generateToken(authentication);
 
-        // 4️⃣ Response
+        HospitalUserDetails userDetails =
+                (HospitalUserDetails) authentication.getPrincipal();
+
+        //  Extract single role as String
+        String role = userDetails.getAuthorities()
+                .iterator()
+                .next()
+                .getAuthority(); // e.g. ROLE_ADMIN
+
+
         LoginResponse response = new LoginResponse(
                 token,
-                user.getUsername(),
-                user.getRole().getRoleName()
+                userDetails.getUsername(),
+                role
         );
 
         return ResponseEntity.ok(response);
     }
-
 }
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-//@PostMapping("/register")
-//public ResponseEntity<User> registerUser(@RequestBody RegisterRequest request){
-//    User created = userService.addUser(user , roleId);
-//    return ResponseEntity.status(HttpStatus.CREATED).body(created);
-//}
-//
-//@PostMapping("/login")
-//public ResponseEntity<?> loginUser(@RequestBody LoginRequest request){
-//    authenticationManager.authenticate(
-//            new UsernamePasswordAuthenticationToken(
-//                    request.getUsername(),
-//                    request.getPassword()
-//            ));
-//
-//    String token = jwtUtil.generateToken(request.getUsername());
-//    return ResponseEntity.ok(token);
-//}

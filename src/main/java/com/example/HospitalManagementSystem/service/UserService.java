@@ -73,7 +73,7 @@ public class UserService {
                 .orElseThrow(() -> new RuntimeException("Role Not Found"));
 
         User user = new User();
-        user.setUsername(request.getUsername());          // ✅ FIX
+        user.setUsername(request.getUsername());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setPhone(request.getPhone());
         user.setEmail(request.getEmail());

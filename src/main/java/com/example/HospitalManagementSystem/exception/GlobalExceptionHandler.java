@@ -30,7 +30,7 @@ public class GlobalExceptionHandler {
     }
 
 
-    // 🔴 Invalid JSON / DTO mismatch
+    //Invalid JSON / DTO mismatch
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     public ResponseEntity<ErrorResponse> handleMediaTypeException(
             HttpMediaTypeNotSupportedException ex,
@@ -46,7 +46,7 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(error, HttpStatus.UNSUPPORTED_MEDIA_TYPE);
     }
 
-    // 🔴 Validation errors (@NotNull, @NotBlank)
+    // Validation errors (@NotNull, @NotBlank)
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidationException(
             MethodArgumentNotValidException ex,
@@ -67,7 +67,7 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
     }
 
-    // 🔴 Any unexpected exception
+    // Any unexpected exception
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGenericException(
             Exception ex,

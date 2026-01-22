@@ -20,16 +20,16 @@ public class DataInitializer {
 
         return args -> {
 
-            // 1️⃣ Check if ADMIN already exists
+            // Check if ADMIN already exists
             if (userRepository.findByUsername("admin").isPresent()) {
                 return;
             }
 
-            // 2️⃣ Fetch ADMIN role
+            //Fetch ADMIN role
             Role adminRole = roleRepository.findByRoleName("ADMIN")
                     .orElseThrow(() -> new RuntimeException("ADMIN role not found"));
 
-            // 3️⃣ Create ADMIN user
+            // Create ADMIN user
             User admin = new User();
             admin.setUsername("admin");
             admin.setPassword(passwordEncoder.encode("admin123"));
@@ -38,10 +38,10 @@ public class DataInitializer {
             admin.setRole(adminRole);
             admin.setStatus(UserStatus.ACTIVE);
 
-            // 4️⃣ Save ADMIN
+            // Save ADMIN
             userRepository.save(admin);
 
-            System.out.println("✅ Default ADMIN user created");
+            System.out.println("Default ADMIN user created");
         };
     }
 }
